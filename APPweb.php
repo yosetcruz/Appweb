@@ -145,8 +145,8 @@ body {
 .modal {
     position: fixed;
     top: 0;
-    left: 300px;
-    width: calc(100% - 300px);
+    left: 0;
+    width: 100%;
     height: 100%;
     background: rgba(0,0,0,0.6);
     display: none;
@@ -158,6 +158,11 @@ body {
 .modal.activo {
     display: block;
     transform: translateY(0);
+}
+
+body:has(.modal.activo) #btnAyuda,
+body:has(.modal.activo) #btnSimulacion {
+    display: none;
 }
  
 .modal-content {
@@ -400,7 +405,7 @@ body.sidebar-abierto #layout {
     flex-direction: column;
     align-items: flex-start;
     width: 100%;
-    max-width: 900px;
+    max-width: 1300px;
     margin: 0 auto;
     box-sizing: border-box;
     padding: 0;
@@ -625,10 +630,11 @@ body.sidebar-abierto #layout {
     </div>
  
     <div class="grupo-header bloqueado" onclick="toggleGrupo('g4muones')">
-        4 Muones <span id="flecha-g4muones">▶</span> 
+        4 Leptones <span id="flecha-g4muones">▶</span> 
     </div>
     <div class="grupo-body" id="g4muones">
-        <div class="muestra" onclick="abrir4el(this)">Muestra 1</div>
+        <div class="muestra" onclick="abrir4el(this)">Muestra 1 · 4e</div>
+        <div class="muestra" onclick="abrir4el(this,'2e2mu')">Muestra 2 · 2e2μ</div>
     </div>    
 </div>
  
@@ -1241,7 +1247,7 @@ function cerrarAyuda() {
 }
  
 function cambiarTab(tab) {
-    const tabs = ['guia', 'analisis'];
+    const tabs = ['guia', 'analisis', 'leptones'];
     tabs.forEach(t => {
         const btn = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1));
         const contenido = document.getElementById('contenido' + t.charAt(0).toUpperCase() + t.slice(1));
@@ -1847,11 +1853,11 @@ window.toggleGuiaSimulacion = function(forzar){
 })();
 
 
-// Variables globales para el explorador CMS
+
 var cmsExplorer = null;
 
 function initCmsExplorer() {
-    if (cmsExplorer) return; // ya inicializado
+    if (cmsExplorer) return; 
 
     var wrap = document.getElementById('cms-explorer-wrap');
     if (!wrap) return;
@@ -1871,7 +1877,7 @@ function initCmsExplorer() {
     wrap.appendChild(renderer.domElement);
     if (loadingEl) loadingEl.style.display = 'none';
 
-    // Luces
+    
     scene.add(new THREE.AmbientLight(0x40556a, 0.55));
     var key = new THREE.DirectionalLight(0xbfe0ff, 0.9);
     key.position.set(300, 400, 200);
@@ -1888,7 +1894,7 @@ function initCmsExplorer() {
     var group = new THREE.Group();
     scene.add(group);
 
-    // Definición de capas (se usará para los checkboxes)
+    
     var layerDefs = [
         { name: 'Tubo de haz', rOut: R.pipe, color: 0xcfcfcf, opacity: 0.45, halfLen: HZ * ZF.pipe, radialSegs: 24,
           info: {
@@ -1985,16 +1991,16 @@ function initCmsExplorer() {
         return groupLayer;
     }
 
-    // Crear capas
+   
     layerDefs.forEach(function(def) { addLayer(def); });
 
-    // Punto de interacción (IP)
+    
     var ipGeo = new THREE.SphereGeometry(2.4, 16, 16);
     var ipMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
     var ipMesh = new THREE.Mesh(ipGeo, ipMat);
     group.add(ipMesh);
 
-    // Grid
+
     var gridGeo = new THREE.BufferGeometry();
     var gridPts = [];
     for (var gi = -6; gi <= 6; gi++) {
@@ -2006,13 +2012,13 @@ function initCmsExplorer() {
     var grid = new THREE.LineSegments(gridGeo, gridMat);
     scene.add(grid);
 
-    // Ejes
+   
     var axesHelper = new THREE.AxesHelper(70);
     axesHelper.material.transparent = true;
     axesHelper.material.opacity = 0.45;
     scene.add(axesHelper);
 
-    // Controles de cámara (igual que en la simulación)
+   
     var camTheta = 0.7, camPhi = 0.42, camDist = 330;
     var dragging = false, lastX = 0, lastY = 0;
 
@@ -2052,7 +2058,7 @@ function initCmsExplorer() {
         camDist = Math.max(80, Math.min(900, camDist + e.deltaY * 0.4));
     }, { passive: false });
 
-    // Touch events
+    
     var touch0 = null;
     canvas.addEventListener('touchstart', function(e) {
         e.preventDefault();
@@ -2067,7 +2073,7 @@ function initCmsExplorer() {
         touch0 = t;
     }, { passive: false });
 
-    // Función para resetear vista
+    
     window.cmsExplorerResetView = function() {
         camTheta = 0.7;
         camPhi = 0.42;
@@ -2075,7 +2081,7 @@ function initCmsExplorer() {
         applyCamera();
     };
 
-    // Animación
+    
     function animate() {
         requestAnimationFrame(animate);
         applyCamera();
@@ -2083,7 +2089,7 @@ function initCmsExplorer() {
     }
     animate();
 
-    // Manejo de resize
+   
     function handleResize() {
         var w = wrap.clientWidth;
         var h = wrap.clientHeight;
@@ -2094,7 +2100,7 @@ function initCmsExplorer() {
     }
     window.addEventListener('resize', handleResize);
 
-    // Almacenar referencias
+    
     cmsExplorer = {
         scene: scene,
         camera: camera,
@@ -2115,7 +2121,7 @@ function initCmsExplorer() {
         }
     };
 
-        // 📋 GENERAR FILAS INTERACTIVAS (checkbox + nombre clicable) EN EL PANEL LATERAL
+        
     var listContainer = document.getElementById('cms-layer-list');
     var infoPanel = document.getElementById('cms-layer-info');
     var layerRows = [];
@@ -2147,7 +2153,7 @@ function initCmsExplorer() {
             (info.funcion ? '<div style="margin-bottom:6px;"><strong style="color:#4a7494;">¿Qué hace?</strong><br>' + info.funcion + '</div>' : '') +
             (info.proposito ? '<div><strong style="color:#4a7494;">¿Para qué sirve?</strong><br>' + info.proposito + '</div>' : '');
 
-        // Resaltado temporal de la capa en el visor 3D para conectar la fila con el objeto
+        
         var grupo = layerGroups[idx];
         if (grupo) {
             clearTimeout(highlightTimers[idx]);
@@ -2206,7 +2212,7 @@ function initCmsExplorer() {
             layerRows.push(row);
         });
     }
-    // Checkboxes de grid y ejes
+    
     var gridCb = document.getElementById('cms-show-grid');
     if (gridCb) {
         gridCb.checked = true;
@@ -2222,18 +2228,18 @@ function initCmsExplorer() {
         });
     }
 
-    // Forzar resize inicial
+  
     setTimeout(handleResize, 50);
 }
 
-// Modificar cambiarTabSim para inicializar CMS al activar la pestaña
+
 var originalCambiarTabSim = window.cambiarTabSim;
 window.cambiarTabSim = function(tab) {
-    // Llamar a la función original si existe
+    
     if (typeof originalCambiarTabSim === 'function') {
         originalCambiarTabSim(tab);
     } else {
-        // Si no existe, implementar la lógica básica
+       
         var tabs = ['cms', 'fisica', 'simulacion', 'guiasim'];
         var idMap = { cms: 'Cms', fisica: 'Fisica', simulacion: 'Simulacion', guiasim: 'Guiasim' };
         var displayMap = { cms: 'flex', fisica: 'block', simulacion: 'flex', guiasim: 'block' };
@@ -2257,7 +2263,7 @@ window.cambiarTabSim = function(tab) {
         }
     }
 
-    // Si se activa la pestaña CMS, inicializar el explorador
+   
     if (tab === 'cms') {
         if (!cmsExplorer) {
             setTimeout(initCmsExplorer, 50);
@@ -2300,6 +2306,12 @@ window.cambiarTabSim = function(tab) {
                 border-bottom:3px solid transparent;">
                     Acerca del análisis
                 </button>
+                                <button id="tabLeptones" onclick="cambiarTab('leptones')"
+                style="flex:1; padding:14px; background:transparent; color:rgba(255,255,255,0.5);
+                border:none; font-size:15px; font-weight:bold; cursor:pointer;
+                border-bottom:3px solid transparent;">
+                    Análisis 4 leptones
+                </button>
             </div>
  
             <div id="contenidoGuia" style="padding:28px; overflow-y:auto; max-height:65vh; line-height:1.8;">
@@ -2314,11 +2326,11 @@ window.cambiarTabSim = function(tab) {
                     </li>
                     <li style="margin-bottom:14px;">
                         <strong>Seleccionar muestra</strong><br>
-                        En el panel lateral verás dos grupos: <em>"2 Muones"</em> y <em>"4 Muones"</em>. Haz clic en un grupo para desplegarlo y luego selecciona una muestra. Cada muestra es un conjunto de miles de eventos registrados por el detector CMS. Los datos se cargarán automáticamente.
+                        En el panel lateral verás dos grupos: <em>"2 Muones"</em> y <em>"4 Leptones"</em>. Haz clic en un grupo para desplegarlo y luego selecciona una muestra. En <em>"2 Muones"</em> cada muestra es un conjunto de eventos que puedes explorar con histogramas y cortes. En <em>"4 Leptones"</em> las muestras son análisis guiados de la desintegración del Higgs (4 electrones y 2 electrones + 2 muones); su flujo se explica en la pestaña <em>"Análisis 4 leptones"</em>. Los datos se cargarán automáticamente.
                     </li>
                     <li style="margin-bottom:14px;">
                         <strong>Elegir variable a graficar</strong><br>
-                        Una vez cargados los datos, aparecerá el panel <em>"Opciones de visualización"</em>. Elige la variable que deseas explorar en el menú desplegable y haz clic en <em>"Ver histograma"</em>. Las variables disponibles son propiedades cinemáticas de los muones (pt, eta, phi) o la masa invariante calculada (M).
+                        (Grupo <em>"2 Muones"</em>.) Una vez cargados los datos, aparecerá el panel <em>"Opciones de visualización"</em>. Elige la variable que deseas explorar en el menú desplegable y haz clic en <em>"Ver histograma"</em>. Las variables disponibles son propiedades cinemáticas de los muones (pt, eta, phi) o la masa invariante calculada (M).
                     </li>
                     <li style="margin-bottom:14px;">
                         <strong>Aplicar cortes de selección</strong><br>
@@ -2384,7 +2396,56 @@ window.cambiarTabSim = function(tab) {
                     <em>Los datos utilizados en esta aplicación son datos abiertos (Open Data) publicados oficialmente por el CERN a través del portal <strong>CERN Open Data</strong>, disponibles para uso educativo y de investigación.</em>
                 </p>
             </div>
- 
+                        <div id="contenidoLeptones" style="display:none; padding:28px; overflow-y:auto; max-height:65vh; line-height:1.8;">
+                <h2 style="color:#00c6ff; margin-top:0;">Análisis de 4 leptones (H → ZZ* → 4ℓ)</h2>
+                <p style="color:rgba(255,255,255,0.7); font-size:14px; margin-bottom:20px;">
+                    Reproduce la búsqueda del bosón de Higgs en su desintegración en cuatro leptones. En el grupo <em>"4 Leptones"</em> hay dos muestras: <strong>Muestra 1</strong> (4 electrones) y <strong>Muestra 2</strong> (2 electrones + 2 muones). Cada una carga tres conjuntos de datos a la vez:
+                </p>
+                <ul style="padding-left:20px;">
+                    <li style="margin-bottom:6px;"><strong>Datos</strong>: colisiones reales registradas por CMS.</li>
+                    <li style="margin-bottom:6px;"><strong>Higgs MC</strong>: simulación de la señal (bosón de Higgs de 125 GeV).</li>
+                    <li style="margin-bottom:6px;"><strong>Fondo ZZ MC</strong>: simulación del proceso de fondo que imita al Higgs.</li>
+                </ul>
+                <p>Todos los cortes se aplican a los tres conjuntos al mismo tiempo. El análisis tiene tres etapas, que se recorren con los botones <strong>①②③</strong> de la parte superior. Cada etapa se desbloquea al guardar la anterior.</p>
+
+                <h3 style="color:#00c6ff;">① Cortes de calidad</h3>
+                <p>Se eliminan eventos con leptones mal medidos o que no vienen de la colisión principal.</p>
+                <ol style="padding-left:20px;">
+                    <li style="margin-bottom:8px;">Elige una <strong>variable</strong>, un <strong>operador</strong> y un <strong>valor</strong>, y pulsa <em>"Aplicar corte"</em>. Las variables son: pT mínimo, |η| máximo, aislamiento (iso), SIP3D, |dxy| y |dz|. Al elegir una variable se propone un valor típico (por ejemplo pT &gt; 7, |η| &lt; 2.5, iso &lt; 0.4).</li>
+                    <li style="margin-bottom:8px;">Los cortes son <strong>acumulativos</strong>: cada uno se aplica sobre los eventos que sobrevivieron al anterior. Puedes quitar uno con ✖ o empezar de nuevo con <em>"Reiniciar cortes"</em>.</li>
+                    <li style="margin-bottom:8px;">La gráfica compara la variable <strong>antes</strong> (azul) y <strong>después</strong> (rojo) de los cortes. Con el selector <em>"Muestra"</em> puedes ver Datos, Higgs MC o ZZ MC.</li>
+                    <li style="margin-bottom:8px;">La <strong>tabla de flujo (cutflow)</strong> muestra cuántos eventos quedan tras cada corte y qué porcentaje de los datos se conserva.</li>
+                    <li style="margin-bottom:8px;">Cuando estés conforme, pulsa <em>"💾 Guardar DataFrames y continuar"</em>. Se guardan los tres conjuntos filtrados y se desbloquea la etapa ②.</li>
+                </ol>
+
+                <h3 style="color:#00c6ff;">② Z1 / Z2 y ventanas de masa</h3>
+                <p>El Higgs se desintegra en dos bosones Z, y cada Z en un par de leptones. Aquí se reconstruyen esos dos Z.</p>
+                <ol style="padding-left:20px;">
+                    <li style="margin-bottom:8px;">La aplicación prueba las tres formas de agrupar los cuatro leptones en dos pares. Se aceptan solo pares de <strong>carga opuesta</strong> y separados angularmente (ΔR &gt; 0.02).</li>
+                    <li style="margin-bottom:8px;">De los emparejamientos válidos se elige el que tenga un par con masa más cercana a la del Z (91.19 GeV). Ese par es <strong>Z1</strong> (on-shell) y el otro es <strong>Z2</strong> (off-shell, de masa menor). Los eventos sin ningún emparejamiento válido se descartan; el cutflow lo muestra en la fila <em>"Z1/Z2 válidos"</em>.</li>
+                    <li style="margin-bottom:8px;">Después aplica las <strong>ventanas de masa</strong> con la variable mZ1 o mZ2. Cada ventana lleva dos cortes: por ejemplo mZ1 &gt; 40 y mZ1 &lt; 120, y mZ2 &gt; 12 y mZ2 &lt; 120.</li>
+                    <li style="margin-bottom:8px;">Pulsa de nuevo <em>"💾 Guardar DataFrames y continuar"</em> para desbloquear la etapa ③.</li>
+                </ol>
+
+                <h3 style="color:#00c6ff;">③ Histogramas del Higgs</h3>
+                <p>Se muestran los resultados finales con los DataFrames guardados. En el selector <em>"Vista"</em> puedes elegir:</p>
+                <ul style="padding-left:20px;">
+                    <li style="margin-bottom:6px;"><strong>Masa de 4 leptones</strong>: datos reales como puntos con barras de error (√N), la señal del Higgs en rojo y el fondo ZZ en azul. Las simulaciones están normalizadas a la luminosidad de los datos (11.46 fb⁻¹). Un exceso de datos cerca de 125 GeV es la huella del Higgs.</li>
+                    <li style="margin-bottom:6px;"><strong>Masas de Z1 y Z2</strong>: la línea punteada marca la masa nominal del Z.</li>
+                    <li style="margin-bottom:6px;"><strong>pT de los 4 leptones</strong> y <strong>pT de los leptones de Z1 frente a Z2</strong>.</li>
+                </ul>
+                <p>Debajo de la gráfica se resumen los eventos en la ventana 120–130 GeV (datos, Higgs esperado y ZZ esperado) y la masa promedio y mediana del Higgs simulado. Los botones de abajo descargan cada DataFrame final como CSV.</p>
+
+                <h3 style="color:#00c6ff;">Consejos</h3>
+                <ul style="padding-left:20px;">
+                    <li style="margin-bottom:6px;">El deslizador <em>"Bins"</em> y la escala logarítmica funcionan en todas las etapas.</li>
+                    <li style="margin-bottom:6px;">Puedes volver a una etapa anterior con ①②③. Si cambias un corte en una etapa ya guardada, las etapas siguientes se invalidan y hay que guardarlas otra vez.</li>
+                    <li style="margin-bottom:6px;"><em>"Reiniciar todo"</em> borra los cortes y los DataFrames guardados de la muestra actual.</li>
+                    <li style="margin-bottom:6px;">Con pocos eventos reales, el histograma de datos es muy escaso y las fluctuaciones estadísticas son grandes. Eso es normal.</li>
+                </ul>
+            </div>
+
+  
         </div>
     </div>
 </div>
@@ -2578,6 +2639,6 @@ window.cambiarTabSim = function(tab) {
     </div>
 </div>
  
-<script src="analisis4l.js"></script>
+<script src="analisis4l.js?v=5"></script>
 </body>
 </html>
